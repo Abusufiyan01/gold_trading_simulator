@@ -1,0 +1,97 @@
+{% extends 'auth_base.html' %}
+{% block title %}Trader Login | GoldSim Trading{% endblock %}
+
+{% block content %}
+
+<div class="auth-card-premium shake-on-error" {% if messages %}data-shake="true"{% endif %}>
+    <!-- INSTITUTIONAL BRANDING -->
+    <div class="text-center mb-5">
+        <div class="d-inline-flex align-items-center justify-content-center bg-gold bg-opacity-10 rounded-circle mb-4 float-anim" style="width: 80px; height: 80px; border: 1px solid rgba(212, 175, 55, 0.2);">
+            <i class="fa-solid fa-layer-group text-gold fs-2"></i>
+        </div>
+        <h2 class="fw-bold text-white mb-2" style="font-family: 'Outfit'; letter-spacing: -0.5px;">Secure Trader Login</h2>
+        <p class="text-dim small mb-0 px-4">Authorized access for verified gold trading accounts.</p>
+    </div>
+
+    <!-- 🔴 STATUS ALERTS -->
+    {% if messages %}
+        <div class="mb-4">
+            {% for message in messages %}
+                <div class="alert alert-danger bg-danger bg-opacity-10 border-0 text-danger small py-3 px-4 rounded-4 shadow-sm fade-in">
+                    <i class="fa-solid fa-circle-exclamation me-2"></i> {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- AUTHENTICATION FORM -->
+    <form method="post" novalidate id="loginForm">
+        {% csrf_token %}
+
+        <div class="mb-4">
+            <label class="form-label text-dim small fw-bold mb-3" style="letter-spacing: 1.5px; font-size: 0.65rem;">USERNAME / EMAIL ADDRESS</label>
+            <div class="position-relative">
+                <input type="text" name="username" id="id_username" class="form-control-premium w-100 ps-5" placeholder="Enter credentials" required>
+                <i class="fa-solid fa-fingerprint position-absolute top-50 start-0 translate-middle-y ms-3 text-dim opacity-30"></i>
+            </div>
+        </div>
+
+        <div class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <label class="form-label text-dim small fw-bold mb-0" style="letter-spacing: 1.5px; font-size: 0.65rem;">ACCOUNT PASSWORD</label>
+                <a href="#" class="text-gold small fw-bold text-decoration-none opacity-50 hover-opacity-100 transition-all" style="font-size: 0.7rem;">RECOVER?</a>
+            </div>
+            <div class="position-relative">
+                <input type="password" name="password" id="id_password" class="form-control-premium w-100 ps-5 pe-5" placeholder="••••••••" required>
+                <i class="fa-solid fa-shield-halved position-absolute top-50 start-0 translate-middle-y ms-3 text-dim opacity-30"></i>
+                <button type="button" onclick="togglePassword()" class="btn btn-link position-absolute top-50 end-0 translate-middle-y me-2 text-dim shadow-none">
+                    <i id="toggleIcon" class="fa-solid fa-eye-slash opacity-50"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="d-grid gap-3">
+            <button type="submit" class="btn btn-gold-premium fs-6 py-3">
+                <i class="fa-solid fa-lock-open me-2"></i> LOGIN
+            </button>
+            
+            <div class="text-center mt-3">
+                <p class="text-dim small mb-0">
+                    New trader? <a href="{% url 'register' %}" class="text-gold fw-bold text-decoration-none ms-1">REGISTER NOW</a>
+                </p>
+            </div>
+        </div>
+    </form>
+
+    <div class="mt-5 pt-4 border-top border-secondary border-opacity-10 text-center">
+        <p class="text-dim mb-3" style="font-size: 0.7rem; letter-spacing: 1px;">ELEVATED PERMISSIONS REQUIRED?</p>
+        <a href="{% url 'admin_login' %}" class="btn btn-sm btn-outline-secondary border-secondary border-opacity-20 px-4 py-2 rounded-pill fw-bold text-dim small hover-gold transition-all">
+            <i class="fa-solid fa-user-shield me-2"></i> ADMIN LOGIN
+        </a>
+    </div>
+</div>
+
+<script>
+function togglePassword() {
+    const pwd = document.getElementById('id_password');
+    const icon = document.getElementById('toggleIcon');
+    if (pwd.type === 'password') {
+        pwd.type = 'text';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+    } else {
+        pwd.type = 'password';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+    }
+}
+
+if (document.querySelector('.shake-on-error[data-shake="true"]')) {
+    document.querySelector('.shake-on-error').classList.add('shake-anim');
+}
+</script>
+
+<style>
+.shake-anim { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+@keyframes shake { 10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); } }
+</style>
+
+{% endblock %}

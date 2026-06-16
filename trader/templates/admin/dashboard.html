@@ -1,0 +1,133 @@
+{% extends 'admin/base.html' %}
+
+{% block page_title %}System Overview{% endblock %}
+
+{% block content %}
+
+<div class="row g-4 fade-in">
+
+  <!-- Total Users -->
+  <div class="col-xl-3 col-md-6">
+    <div class="card-premium p-4 shadow-lg h-100 border-0 text-center">
+      <div class="p-3 rounded-circle badge-glass d-inline-block mb-3">
+        <i class="fa-solid fa-users fs-4 text-primary"></i>
+      </div>
+      <h6 class="text-dim small text-uppercase fw-bold mb-2">Total Traders</h6>
+      <h2 class="fw-bold mb-0 text-white">{{ total_users }}</h2>
+    </div>
+  </div>
+
+  <!-- Total Trades -->
+  <div class="col-xl-3 col-md-6">
+    <div class="card-premium p-4 shadow-lg h-100 border-0 text-center">
+      <div class="p-3 rounded-circle badge-glass d-inline-block mb-3">
+        <i class="fa-solid fa-arrow-right-arrow-left fs-4 text-success"></i>
+      </div>
+      <h6 class="text-dim small text-uppercase fw-bold mb-2">Total Volume</h6>
+      <h2 class="fw-bold mb-0 text-white">{{ total_trades }}</h2>
+    </div>
+  </div>
+
+  <!-- Wallet Balance -->
+  <div class="col-xl-3 col-md-6">
+    <div class="card-premium p-4 shadow-lg h-100 border-0 text-center">
+      <div class="p-3 rounded-circle badge-glass d-inline-block mb-3">
+        <i class="fa-solid fa-wallet fs-4 text-gold"></i>
+      </div>
+      <h6 class="text-dim small text-uppercase fw-bold mb-2">Total Invested Capital</h6>
+      <h3 class="fw-bold mb-0 text-white">₹ {{ total_wallet_balance|floatformat:0 }}</h3>
+    </div>
+  </div>
+
+  <!-- Today's Activity -->
+  <div class="col-xl-3 col-md-6">
+    <div class="card-premium p-4 shadow-lg h-100 border-0 text-center">
+      <div class="p-3 rounded-circle badge-glass d-inline-block mb-3">
+        <i class="fa-solid fa-bolt fs-4 text-info"></i>
+      </div>
+      <h6 class="text-dim small text-uppercase fw-bold mb-2">Today's Trade Activity</h6>
+      <h2 class="fw-bold mb-0 text-white">{{ todays_trades }}</h2>
+    </div>
+  </div>
+
+</div>
+
+<!-- SECOND ROW: PRICE MONITOR -->
+<div class="row g-4 mt-1 fade-in" style="animation-delay: 0.2s;">
+  <div class="col-xl-6">
+    <div class="card-premium p-5 shadow-lg border-0 h-100">
+      <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h5 class="mb-1 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-coins text-gold"></i> Current Gold Prices (per gram)
+            </h5>
+            <p class="text-dim small mb-0">Real-time valuation for 24K and 22K gold.</p>
+        </div>
+        <div class="badge badge-glass text-success border-success border-opacity-20 px-3 py-2 small">
+            SYSTEM ONLINE
+        </div>
+      </div>
+
+      {% if latest_price %}
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="p-4 rounded-4" style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass);">
+                    <small class="text-dim d-block mb-2">24K Gold Rate</small>
+                    <div class="d-flex align-items-baseline gap-2">
+                        <h2 class="fw-bold mb-0">₹ {{ latest_price.price_24k }}</h2>
+                        {% if gold_change_24k %}
+                            <small class="{% if gold_change_24k > 0 %}text-success{% else %}text-danger{% endif %} fw-bold">
+                                {% if gold_change_24k > 0 %}▲{% else %}▼{% endif %} {{ gold_change_24k_abs }}
+                            </small>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="p-4 rounded-4" style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass);">
+                    <small class="text-dim d-block mb-2">22K Gold Rate</small>
+                    <div class="d-flex align-items-baseline gap-2">
+                        <h2 class="fw-bold mb-0">₹ {{ latest_price.price_22k }}</h2>
+                        {% if gold_change_22k %}
+                            <small class="{% if gold_change_22k > 0 %}text-success{% else %}text-danger{% endif %} fw-bold">
+                                {% if gold_change_22k > 0 %}▲{% else %}▼{% endif %} {{ gold_change_22k_abs }}
+                            </small>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-4 pt-3 border-top border-secondary border-opacity-10 text-end">
+            <small class="text-dim">Last System Synchronization: <span class="text-white">{{ latest_price.timestamp|date:"h:i:s A" }}</span></small>
+        </div>
+      {% else %}
+        <div class="text-center py-5">
+            <i class="fa-solid fa-info-circle text-dim display-6 mb-3 opacity-20"></i>
+            <p class="text-dim">Waiting for market data stream...</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-xl-6">
+    <div class="card-premium p-5 shadow-lg border-0 h-100 d-flex flex-column justify-content-center text-center">
+        <h5 class="mb-4">System Health</h5>
+        <div class="d-flex justify-content-center gap-5 my-4">
+            <div>
+                <div class="display-6 fw-bold text-success">99.9%</div>
+                <small class="text-dim">Uptime</small>
+            </div>
+            <div>
+                <div class="display-6 fw-bold text-info">24ms</div>
+                <small class="text-dim">Latency</small>
+            </div>
+        </div>
+        <a href="{% url 'admin_prices' %}" class="btn btn-gold w-100 py-3 mt-4">MANUALLY OVERRIDE PRICES</a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+

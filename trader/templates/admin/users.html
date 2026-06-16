@@ -1,0 +1,105 @@
+{% extends 'admin/base.html' %}
+
+{% block page_title %}Trader Accounts Management{% endblock %}
+
+{% block content %}
+
+<div class="row fade-in">
+    <div class="col-12">
+        <div class="card-premium p-4 shadow-lg border-0 overflow-hidden d-flex flex-column">
+            
+            <!-- REGISTRY HEADER -->
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-5 gap-3 p-2">
+                <div>
+                    <h5 class="mb-1 d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-users-viewfinder text-gold"></i> All Registered Traders
+                    </h5>
+                    <p class="text-dim small mb-0">A list of all users registered on the platform.</p>
+                </div>
+                <div class="badge badge-glass text-gold border border-gold border-opacity-20 px-4 py-2 rounded-pill shadow-sm">
+                    TOTAL REGISTERED: {{ users|length }}
+                </div>
+            </div>
+
+            <!-- REGISTRY TABLE -->
+            <div class="table-responsive">
+                <table class="table table-hover align-middle border-0">
+                    <thead>
+                        <tr class="text-dim small text-uppercase" style="letter-spacing: 1px;">
+                            <th class="border-0 pb-3">USER ID</th>
+                            <th class="border-0 pb-3">TRADER NAME</th>
+                            <th class="border-0 pb-3">EMAIL ADDRESS</th>
+                            <th class="border-0 pb-3 text-center">WALLET BALANCE</th>
+                            <th class="border-0 pb-3 text-center">ACCOUNT STATUS</th>
+                            <th class="border-0 pb-3 text-end">ACTIONS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for user in users %}
+                        <tr class="{% if not user.is_active %}opacity-50{% endif %}">
+                            <td class="text-dim small">#GS-{{ user.id }}</td>
+
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="rounded-circle badge-glass d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                                        <i class="fa-solid fa-user-shield text-gold small"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold text-white mb-0">{{ user.username }}</div>
+                                        <small class="text-dim" style="font-size: 0.65rem;">{{ user.full_name|default:"KYC Pending" }}</small>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>
+                                <span class="text-white small">{{ user.email }}</span>
+                            </td>
+
+                            <td class="text-center">
+                                <span class="fw-bold text-success">₹ {{ user.virtual_balance|floatformat:0 }}</span>
+                            </td>
+
+                            <td class="text-center">
+                                {% if user.is_active %}
+                                    <span class="badge badge-glass text-success border-success border-opacity-10 px-3 py-2 rounded-pill">ACTIVE</span>
+                                {% else %}
+                                    <span class="badge badge-glass text-danger border-danger border-opacity-10 px-3 py-2 rounded-pill">BLOCKED</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-end">
+                                {% if user != request.user %}
+                                    {% if user.is_active %}
+                                        <a href="{% url 'admin_toggle_user' user.id %}"
+                                           class="btn btn-sm btn-outline-danger px-3 rounded-3 fw-bold border-2" style="font-size: 0.65rem;">
+                                            <i class="fa-solid fa-ban me-1"></i> BLOCK USER
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'admin_toggle_user' user.id %}"
+                                           class="btn btn-sm btn-outline-success px-3 rounded-3 fw-bold border-2" style="font-size: 0.65rem;">
+                                            <i class="fa-solid fa-check-double me-1"></i> ACTIVATE USER
+                                        </a>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge badge-glass text-info border-info border-opacity-10 px-3 py-2 rounded-pill">CURRENT ADMIN</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-dim">
+                                <i class="fa-solid fa-user-slash d-block fs-1 mb-3 opacity-20"></i>
+                                Database contains no registered clients.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

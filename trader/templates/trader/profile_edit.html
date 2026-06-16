@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="row justify-content-center fade-in">
+    <div class="col-lg-10 col-xl-9">
+        
+        <!-- ===== PAGE HEADER ===== -->
+        <div class="d-flex align-items-center justify-content-between mb-5">
+            <div>
+                <h6 class="text-gold text-uppercase fw-bold mb-2" style="letter-spacing: 2px;">Settings</h6>
+                <h2 class="fw-bold mb-1">Account Security & Credentials</h2>
+                <p class="text-dim small mb-0">Modify your official trader profile and documentation.</p>
+            </div>
+            <a href="{% url 'profile' %}" class="btn btn-outline-secondary border-0 text-dim small">
+                <i class="fa-solid fa-arrow-left me-2"></i> EXIT TO PROFILE
+            </a>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="row g-4">
+                
+                <!-- LEFT COLUMN: PERSONAL DETAILS -->
+                <div class="col-md-7">
+                    <div class="card-premium p-5 shadow-lg h-100 border-0">
+                        <h5 class="mb-5 d-flex align-items-center gap-2">
+                             <i class="fa-solid fa-id-card text-gold"></i> Personal Details
+                        </h5>
+
+                        <div class="row g-4">
+                            <!-- FULL NAME -->
+                            <div class="col-12">
+                                <label class="form-label text-dim small fw-bold mb-3">FULL NAME</label>
+                                {{ form.full_name }}
+                                {% if form.full_name.errors %}
+                                    <div class="text-danger small mt-2"><i class="fa-solid fa-circle-exclamation me-1"></i> {{ form.full_name.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- EMAIL -->
+                            <div class="col-md-6">
+                                <label class="form-label text-dim small fw-bold mb-3">EMAIL ADDRESS</label>
+                                {{ form.email }}
+                                {% if form.email.errors %}
+                                    <div class="text-danger small mt-2"><i class="fa-solid fa-circle-exclamation me-1"></i> {{ form.email.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                             <!-- CONTACT NO -->
+                            <div class="col-md-6">
+                                <label class="form-label text-dim small fw-bold mb-3">CONTACT NUMBER (+91)</label>
+                                {{ form.contact_no }}
+                                {% if form.contact_no.errors %}
+                                    <div class="text-danger small mt-2"><i class="fa-solid fa-circle-exclamation me-1"></i> {{ form.contact_no.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- GENDER -->
+                            <div class="col-md-6">
+                                <label class="form-label text-dim small fw-bold mb-3">GENDER</label>
+                                {{ form.gender }}
+                                {% if form.gender.errors %}
+                                    <div class="text-danger small mt-2"><i class="fa-solid fa-circle-exclamation me-1"></i> {{ form.gender.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- DOB -->
+                            <div class="col-md-6">
+                                <label class="form-label text-dim small fw-bold mb-3">DATE OF BIRTH</label>
+                                {{ form.date_of_birth }}
+                                {% if form.date_of_birth.errors %}
+                                    <div class="text-danger small mt-2"><i class="fa-solid fa-circle-exclamation me-1"></i> {{ form.date_of_birth.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: PROFILE IMAGE & SUBMIT -->
+                <div class="col-md-5">
+                    <div class="card-premium p-5 shadow-lg border-0 h-100 d-flex flex-column">
+                        <h5 class="mb-5 d-flex align-items-center gap-2">
+                             <i class="fa-solid fa-camera-retro text-gold"></i> Profile Photo
+                        </h5>
+
+                        <div class="text-center mb-5 flex-grow-1 d-flex flex-column justify-content-center">
+                            <div class="position-relative d-inline-block mx-auto mb-5">
+                                {% if request.user.profile_image %}
+                                    <img src="{{ request.user.profile_image.url }}" 
+                                         class="rounded-circle shadow-lg" width="160" height="160" 
+                                         style="object-fit: cover; border: 4px solid var(--gold); padding: 5px; box-shadow: 0 0 40px rgba(212,175,55,0.2) !important;">
+                                {% else %}
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto shadow-lg" 
+                                         style="width: 160px; height: 160px; background: rgba(212,175,55,0.05); border: 4px dashed rgba(212,175,55,0.2);">
+                                         <i class="fa-solid fa-user-plus display-4 text-gold opacity-30"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <label class="form-label d-block text-dim small fw-bold mb-3 text-uppercase">Profile Picture</label>
+                            <div class="profile-upload-wrapper text-start shadow-sm p-3 rounded-4 border border-glass">
+                                {{ form.profile_image }}
+                            </div>
+                            <p class="text-dim mt-3 mb-0" style="font-size: 0.6rem; letter-spacing: 0.5px;">ENCRYPTED UPLOAD • MAX 2MB • JPG/PNG</p>
+                        </div>
+
+                        <div class="mt-auto">
+                            <button type="submit" class="btn btn-gold w-100 py-3 fs-5 shadow-lg">
+                                <i class="fa-solid fa-shield-check me-2"></i> SAVE CHANGES
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<style>
+.profile-upload-wrapper {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+}
+.profile-upload-wrapper a {
+    color: var(--gold) !important;
+    text-decoration: none;
+    word-break: break-all;
+    font-weight: 600;
+}
+.profile-upload-wrapper a:hover {
+    text-decoration: underline;
+}
+.profile-upload-wrapper label {
+    margin-left: 6px;
+    margin-right: 6px;
+    color: var(--text-bright);
+}
+.profile-upload-wrapper input[type="file"] {
+    font-size: 0.8rem;
+    padding: 12px;
+    background: rgba(255,255,255,0.02) !important;
+    border-radius: 12px;
+    border: 1px solid var(--border-glass) !important;
+    width: 100%;
+    color: var(--text-dim);
+    margin-top: 10px;
+}
+[data-theme="light"] .profile-upload-wrapper input[type="file"] {
+    background: rgba(0,0,0,0.03) !important;
+    color: var(--text-bright) !important;
+}
+.profile-upload-wrapper input[type="file"]::file-selector-button {
+    background: var(--gold);
+    color: #000;
+    border: none;
+    padding: 6px 16px;
+    border-radius: 8px;
+    margin-right: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+.profile-upload-wrapper input[type="file"]::file-selector-button:hover {
+    transform: scale(1.05);
+}
+</style>
+
+{% endblock %}

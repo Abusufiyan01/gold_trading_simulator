@@ -1,0 +1,159 @@
+{% extends 'auth_base.html' %}
+{% block title %}Account Registration | GoldSim Trading{% endblock %}
+
+{% block content %}
+
+<div class="auth-card-premium" style="max-width: 650px;">
+    <!-- INSTITUTIONAL BRANDING -->
+    <div class="text-center mb-5">
+        <div class="d-inline-flex align-items-center justify-content-center bg-gold bg-opacity-10 rounded-circle mb-4 float-anim" style="width: 80px; height: 80px; border: 1px solid rgba(212, 175, 55, 0.2);">
+            <i class="fa-solid fa-user-plus text-gold fs-2"></i>
+        </div>
+        <h2 class="fw-bold text-white mb-2" style="font-family: 'Outfit'; letter-spacing: -0.5px;">Create Trader Account</h2>
+        <p class="text-dim small mb-0 px-5">Set up your gold trading account and start simulating today.</p>
+    </div>
+
+    <!-- 🔴 STATUS ALERTS -->
+    {% if messages %}
+        <div class="mb-4">
+            {% for message in messages %}
+                <div class="alert alert-danger bg-danger bg-opacity-10 border-0 text-danger small py-3 px-4 rounded-4 shadow-sm fade-in">
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i> {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- REGISTRATION FORM -->
+    <form method="post" enctype="multipart/form-data" novalidate id="registerForm">
+        {% csrf_token %}
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <label class="form-label text-dim small fw-bold mb-3" style="letter-spacing: 1px;">FULL NAME</label>
+                <div class="position-relative">
+                    {{ form.full_name }}
+                    <i class="fa-solid fa-signature position-absolute top-50 start-0 translate-middle-y ms-3 text-dim opacity-50"></i>
+                </div>
+                {% if form.full_name.errors %}<small class="text-danger mt-1 d-block">{{ form.full_name.errors.0 }}</small>{% endif %}
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label text-dim small fw-bold mb-3" style="letter-spacing: 1px;">USERNAME / HANDLE</label>
+                <div class="position-relative">
+                    {{ form.username }}
+                    <i class="fa-solid fa-at position-absolute top-50 start-0 translate-middle-y ms-3 text-dim opacity-50"></i>
+                </div>
+                {% if form.username.errors %}<small class="text-danger mt-1 d-block">{{ form.username.errors.0 }}</small>{% endif %}
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <label class="form-label text-dim small fw-bold mb-3" style="letter-spacing: 1px;">EMAIL ADDRESS</label>
+                <div class="position-relative">
+                    {{ form.email }}
+                    <i class="fa-solid fa-envelope-open position-absolute top-50 start-0 translate-middle-y ms-3 text-dim opacity-50"></i>
+                </div>
+                {% if form.email.errors %}<small class="text-danger mt-1 d-block">{{ form.email.errors.0 }}</small>{% endif %}
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label text-dim small fw-bold mb-3" style="letter-spacing: 1px;">CONTACT NUMBER</label>
+                <div class="position-relative">
+                    {{ form.contact_no }}
+                    <i class="fa-solid fa-phone-volume position-absolute top-50 start-0 translate-middle-y ms-3 text-dim opacity-50"></i>
+                </div>
+                {% if form.contact_no.errors %}<small class="text-danger mt-1 d-block">{{ form.contact_no.errors.0 }}</small>{% endif %}
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <label class="form-label text-dim small fw-bold mb-3" style="letter-spacing: 1px;">GENDER</label>
+                <div class="position-relative">
+                    {{ form.gender }}
+                    <i class="fa-solid fa-venus-mars position-absolute top-50 start-0 translate-middle-y ms-3 text-dim opacity-50"></i>
+                </div>
+                {% if form.gender.errors %}<small class="text-danger mt-1 d-block">{{ form.gender.errors.0 }}</small>{% endif %}
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label text-dim small fw-bold mb-3" style="letter-spacing: 1px;">DATE OF BIRTH</label>
+                <div class="position-relative">
+                    {{ form.date_of_birth }}
+                    <i class="fa-solid fa-calendar-alt position-absolute top-50 start-0 translate-middle-y ms-3 text-dim opacity-50"></i>
+                </div>
+                {% if form.date_of_birth.errors %}<small class="text-danger mt-1 d-block">{{ form.date_of_birth.errors.0 }}</small>{% endif %}
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-12">
+                <label class="form-label text-dim small fw-bold mb-3" style="letter-spacing: 1px;">PROFILE PHOTO (OPTIONAL)</label>
+                <div class="position-relative">
+                    {{ form.profile_image }}
+                    <i class="fa-solid fa-image position-absolute top-50 start-0 translate-middle-y ms-3 text-dim opacity-50"></i>
+                </div>
+                {% if form.profile_image.errors %}<small class="text-danger mt-1 d-block">{{ form.profile_image.errors.0 }}</small>{% endif %}
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-6">
+                <label class="form-label text-dim small fw-bold mb-3" style="letter-spacing: 1px;">SET PASSWORD</label>
+                <div class="position-relative">
+                    {{ form.password1 }}
+                    <i class="fa-solid fa-key position-absolute top-50 start-0 translate-middle-y ms-3 text-dim opacity-50"></i>
+                </div>
+                {% if form.password1.errors %}<small class="text-danger mt-1 d-block">{{ form.password1.errors.0 }}</small>{% endif %}
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label text-dim small fw-bold mb-3" style="letter-spacing: 1px;">CONFIRM PASSWORD</label>
+                <div class="position-relative">
+                    {{ form.password2 }}
+                    <i class="fa-solid fa-lock position-absolute top-50 start-0 translate-middle-y ms-3 text-dim opacity-50"></i>
+                </div>
+                {% if form.password2.errors %}<small class="text-danger mt-1 d-block">{{ form.password2.errors.0 }}</small>{% endif %}
+            </div>
+        </div>
+
+        <div class="d-grid gap-3">
+            <button type="submit" class="btn btn-gold-premium fs-5">
+                <i class="fa-solid fa-user-check me-2"></i> REGISTER NOW
+            </button>
+            
+            <div class="text-center mt-3">
+                <p class="text-dim small mb-0">
+                    Already have an account? <a href="{% url 'trader_login' %}" class="text-gold fw-bold text-decoration-none ms-1">LOGIN HERE</a>
+                </p>
+            </div>
+        </div>
+    </form>
+</div>
+
+<style>
+/* Injecting styles for Django-rendered fields */
+input, select {
+    display: block;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid var(--border-glass) !important;
+    color: white !important;
+    border-radius: 14px !important;
+    padding: 12px 16px 12px 48px !important;
+    transition: all 0.3s ease !important;
+    font-size: 0.95rem !important;
+}
+input:focus, select:focus {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: var(--gold) !important;
+    box-shadow: 0 0 0 4px var(--gold-glow) !important;
+    outline: none !important;
+}
+select option { background: #0E121A; color: white; }
+</style>
+
+{% endblock %}
+

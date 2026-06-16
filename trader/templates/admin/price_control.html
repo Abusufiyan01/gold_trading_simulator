@@ -1,0 +1,164 @@
+{% extends 'admin/base.html' %}
+
+{% block page_title %}Update Gold Prices{% endblock %}
+
+{% block content %}
+
+<!-- 🔔 Status Notifications -->
+{% if messages %}
+  <div class="row mb-4">
+    <div class="col-12">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} card-premium border-0 shadow-lg fade show">
+          <i class="fa-solid fa-circle-info me-2"></i> {{ message }}
+          <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+<div class="row g-4 fade-in">
+
+  <!-- LEFT COLUMN: CURRENT & UPDATE -->
+  <div class="col-xl-5">
+
+    <!-- 📈 Current Gold Price Monitor -->
+    <div class="card-premium p-4 shadow-lg mb-4 border-0">
+      <div class="d-flex align-items-center justify-content-between mb-4">
+        <h6 class="text-dim text-uppercase fw-bold mb-0" style="letter-spacing: 1px;">
+          <i class="fa-solid fa-tower-broadcast me-2 text-gold"></i>Live Price Monitor
+        </h6>
+        <div class="pulse-dot"></div>
+      </div>
+
+      {% if latest_price %}
+        <div class="price-strip p-3 rounded-4 mb-3" style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass);">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <small class="text-dim d-block mb-1">24K Market Rate</small>
+              <h3 class="fw-bold mb-0 text-gold">₹ {{ latest_price.price_24k|floatformat:2 }}</h3>
+            </div>
+            {% if change_24k %}
+              <div class="badge badge-glass {% if change_24k > 0 %}text-success border-success{% else %}text-danger border-danger{% endif %} border-opacity-10 px-3 py-2">
+                {% if change_24k > 0 %}▲{% else %}▼{% endif %} {{ change_24k_abs }}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="price-strip p-3 rounded-4 mb-4" style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass);">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <small class="text-dim d-block mb-1">22K Standard Rate</small>
+              <h3 class="fw-bold mb-0 text-white">₹ {{ latest_price.price_22k|floatformat:2 }}</h3>
+            </div>
+            {% if change_22k %}
+              <div class="badge badge-glass {% if change_22k > 0 %}text-success border-success{% else %}text-danger{% endif %} border-opacity-10 px-3 py-2">
+                {% if change_22k > 0 %}▲{% else %}▼{% endif %} {{ change_22k_abs }}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="text-center">
+            <small class="text-dim" style="font-size: 0.65rem;">Last Synced: <span class="text-white">{{ latest_price.timestamp|date:"d M Y, h:i:s A" }}</span></small>
+        </div>
+      {% else %}
+        <div class="text-center py-4">
+            <p class="text-dim mb-0 small">No active market data available.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- ✏️ Manual Price Override -->
+    <div class="card-premium p-5 shadow-lg border-0">
+        <h5 class="mb-4 d-flex align-items-center gap-2">
+            <i class="fa-solid fa-sliders text-gold"></i> Set New Prices
+        </h5>
+        
+        <form method="post" class="row g-4">
+          {% csrf_token %}
+
+          <div class="col-12">
+            <label class="form-label text-dim small fw-bold mb-3">OVERRIDE 24K RATE (₹/g)</label>
+            <div class="input-group input-group-lg">
+                <span class="input-group-text bg-transparent border-glass"><i class="fa-solid fa-gem text-gold"></i></span>
+                <input type="number" step="0.01" min="1" name="price_24k" class="form-control border-start-0" placeholder="0.00" required>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label text-dim small fw-bold mb-3">OVERRIDE 22K RATE (₹/g)</label>
+            <div class="input-group input-group-lg">
+                <span class="input-group-text bg-transparent border-glass"><i class="fa-solid fa-ring text-white opacity-50"></i></span>
+                <input type="number" step="0.01" min="1" name="price_22k" class="form-control border-start-0" placeholder="0.00" required>
+            </div>
+          </div>
+
+          <div class="col-12 mt-5">
+            <button class="btn btn-gold w-100 py-3 fs-5 shadow-lg">
+              <i class="fa-solid fa-floppy-disk me-2"></i> SAVE UPDATED PRICES
+            </button>
+            <p class="text-dim text-center mt-3 small opacity-50"><i class="fa-solid fa-triangle-exclamation me-1"></i> Changes affect global retail rates instantly.</p>
+          </div>
+        </form>
+    </div>
+
+  </div>
+
+  <!-- RIGHT COLUMN: AUDIT LOG -->
+  <div class="col-xl-7">
+    <div class="card-premium p-4 shadow-lg border-0 h-100 overflow-hidden d-flex flex-column">
+      <h5 class="mb-4 p-2 d-flex align-items-center gap-2">
+        <i class="fa-solid fa-clock-rotate-left text-gold"></i> Price History Log
+      </h5>
+
+      <div class="table-responsive flex-grow-1">
+        <table class="table table-hover align-middle border-0">
+          <thead>
+            <tr class="text-dim small text-uppercase" style="letter-spacing: 1px;">
+              <th class="border-0 pb-3">LOG ID</th>
+              <th class="border-0 pb-3 text-center">24K PRICE</th>
+              <th class="border-0 pb-3 text-center">22K PRICE</th>
+              <th class="border-0 pb-3 text-end">DATE UPDATED</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in price_history %}
+            <tr>
+              <td class="text-dim">#{{ forloop.counter }}</td>
+              <td class="text-center fw-bold text-gold">₹ {{ p.price_24k|floatformat:2 }}</td>
+              <td class="text-center fw-bold text-white">₹ {{ p.price_22k|floatformat:2 }}</td>
+              <td class="text-end small text-dim">
+                <div class="badge badge-glass text-dim fw-normal">
+                    {{ p.timestamp|date:"d M, h:i A" }}
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="4" class="text-center py-5 text-dim">
+                <i class="fa-solid fa-database d-block fs-1 mb-3 opacity-20"></i>
+                Audit log is currently empty.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<style>
+.pulse-dot {
+    width: 8px; height: 8px; background: var(--gold); border-radius: 50%;
+    box-shadow: 0 0 10px var(--gold); animation: pulse 1.5s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.5;transform:scale(1.4);} }
+</style>
+
+{% endblock %}
+

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Secure Access | GoldSim Trading{% endblock %}</title>
+    
+    <!-- Premium Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons & Typography -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #070A0F;
+            --card-glass: rgba(14, 18, 26, 0.7);
+            --gold: #D4AF37;
+            --gold-glow: rgba(212, 175, 55, 0.3);
+            --indigo-glow: rgba(99, 102, 241, 0.15);
+            --border-glass: rgba(255, 255, 255, 0.1);
+            --text-dim: #9CA3AF;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #FFFFFF;
+            font-family: 'Inter', sans-serif;
+            overflow-y: auto;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* 🌌 Cinematic Background Layers */
+        .aurora-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: -1;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 50%, #0c121d 0%, #070a0f 100%);
+        }
+
+        .aurora {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            animation: drift 20s infinite alternate ease-in-out;
+        }
+
+        .aurora-1 {
+            top: -10%; right: -10%;
+            width: 50vw; height: 50vw;
+            background: var(--gold-glow);
+        }
+
+        .aurora-2 {
+            bottom: -5%; left: -5%;
+            width: 40vw; height: 40vw;
+            background: var(--indigo-glow);
+            animation-duration: 25s;
+        }
+
+        .aurora-3 {
+            top: 20%; left: 10%;
+            width: 30vw; height: 30vw;
+            background: rgba(212, 175, 55, 0.05);
+            animation-duration: 30s;
+        }
+
+        @keyframes drift { 
+            from { transform: translate(0, 0) scale(1); } 
+            to { transform: translate(-10%, 15%) scale(1.1); } 
+        }
+
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 💎 Premium Glass Card Refinement */
+        .auth-card-premium {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.01) 100%);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border: 1px solid var(--border-glass);
+            border-radius: 32px;
+            padding: 3.5rem;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 40px 100px -20px rgba(0, 0, 0, 0.8), 
+                        inset 0 0 20px rgba(255, 255, 255, 0.02);
+            animation: slideIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-card-premium::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.3), transparent);
+        }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        .text-gold { color: var(--gold); }
+        .text-dim { color: var(--text-dim); }
+        
+        .form-control-premium {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-glass);
+            color: white;
+            border-radius: 16px;
+            padding: 14px 18px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            font-size: 0.95rem;
+        }
+
+        .form-control-premium:focus {
+            background: rgba(0, 0, 0, 0.4);
+            border-color: var(--gold);
+            box-shadow: 0 0 0 1px var(--gold), 0 0 20px var(--gold-glow);
+            color: white;
+            outline: none;
+        }
+        
+        .btn-gold-premium {
+            background: linear-gradient(135deg, #D4AF37 0%, #B8860B 100%);
+            color: #000;
+            font-weight: 800;
+            border-radius: 16px;
+            padding: 16px;
+            border: none;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .btn-gold-premium:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 15px 30px -10px var(--gold);
+            filter: brightness(1.2);
+        }
+
+        .btn-gold-premium:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* Fade-in Animation */
+        .fade-in { animation: fadeIn 1s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Floating Animation */
+        .float-anim { animation: float 6s infinite ease-in-out; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    </style>
+</head>
+<body>
+    <div class="aurora-container">
+        <div class="aurora aurora-1"></div>
+        <div class="aurora aurora-2"></div>
+        <div class="aurora aurora-3"></div>
+    </div>
+    <div class="auth-container">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

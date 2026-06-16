@@ -1,0 +1,298 @@
+{% extends 'base.html' %}
+{% block title %}Secure Withdrawal | GoldSim Trading{% endblock %}
+
+{% block content %}
+<style>
+    .gateway-container {
+        background: var(--card-glass);
+        backdrop-filter: blur(25px);
+        -webkit-backdrop-filter: blur(25px);
+        border: 1px solid var(--border-glass);
+        border-radius: 32px;
+        box-shadow: 0 40px 100px rgba(0, 0, 0, 0.4);
+        overflow: hidden;
+    }
+
+    .payment-sidebar {
+        background: rgba(0, 0, 0, 0.05);
+        border-right: 1px solid var(--border-glass);
+        padding: 3rem 2rem;
+    }
+
+    [data-theme="light"] .payment-sidebar {
+        background: rgba(0, 0, 0, 0.02);
+    }
+
+    .payment-tab {
+        cursor: pointer;
+        padding: 1.25rem 1.5rem;
+        border-radius: 16px;
+        margin-bottom: 0.75rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid transparent;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        color: var(--text-dim);
+    }
+
+    .payment-tab:hover {
+        background: rgba(212, 175, 55, 0.05);
+        color: var(--gold);
+    }
+
+    .payment-tab.active {
+        background: rgba(212, 175, 55, 0.1);
+        border-color: rgba(212, 175, 55, 0.3);
+        color: var(--gold);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .gateway-input {
+        background: rgba(255, 255, 255, 0.03) !important;
+        border: 1px solid var(--border-glass) !important;
+        color: var(--text-bright) !important;
+        border-radius: 14px !important;
+        padding: 1rem 1.25rem !important;
+    }
+
+    [data-theme="light"] .gateway-input {
+        background: rgba(255, 255, 255, 0.8) !important;
+    }
+
+    .gateway-input:focus {
+        border-color: var(--gold) !important;
+        box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.1) !important;
+        outline: none;
+    }
+
+    .watermark-icon {
+        position: absolute;
+        bottom: -20px;
+        right: -20px;
+        font-size: 18rem !important;
+        color: var(--gold);
+        opacity: 0.03 !important;
+        pointer-events: none;
+        z-index: 0;
+        background: transparent !important;
+    }
+
+    .pay-btn-premium {
+        background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+        color: #000 !important;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        border-radius: 16px;
+        padding: 1.25rem;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        box-shadow: 0 10px 30px rgba(212, 175, 55, 0.2);
+        border: none;
+        transition: all 0.3s ease;
+    }
+
+    .pay-btn-premium:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 35px rgba(212, 175, 55, 0.3);
+    }
+
+    .spinner-gold {
+        width: 1.5rem;
+        height: 1.5rem;
+        border: 3px solid rgba(0,0,0,0.1);
+        border-top-color: #000;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        display: none;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .bank-select-card {
+        cursor: pointer;
+        padding: 1.5rem;
+        border: 1px solid var(--border-glass);
+        background: rgba(13, 17, 23, 0.1);
+        border-radius: 16px;
+        text-align: center;
+        transition: all 0.2s;
+    }
+
+    [data-theme="light"] .bank-select-card {
+        background: rgba(255, 255, 255, 0.5);
+    }
+
+    .bank-select-card:hover {
+        background: rgba(212, 175, 55, 0.05);
+    }
+
+    .bank-select-card.active {
+        border-color: var(--gold);
+        background: rgba(212, 175, 55, 0.1);
+        color: var(--gold);
+    }
+</style>
+
+<div class="row justify-content-center align-items-center fade-in" style="min-height: 80vh;">
+    <div class="col-lg-11 col-xl-10">
+        <div class="gateway-container d-flex flex-column flex-md-row">
+            
+            <!-- SIDEBAR -->
+            <div class="payment-sidebar d-flex flex-column justify-content-between">
+                <div>
+                    <div class="mb-5">
+                        <h4 class="fw-bold mb-1">
+                            <i class="fa-solid fa-building-columns text-gold me-2"></i>Withdrawal Pay
+                        </h4>
+                        <p class="text-dim small mb-0">GoldSim Institutional Payouts</p>
+                    </div>
+
+                    <div id="paymentTabs">
+                        <div class="payment-tab active" data-target="bankPanel" data-icon="fa-building-columns">
+                            <i class="fa-solid fa-university"></i>
+                            <span class="fw-bold">Bank Transfer</span>
+                        </div>
+                        <div class="payment-tab" data-target="upiPanel" data-icon="fa-mobile-screen">
+                            <i class="fa-solid fa-mobile-screen"></i>
+                            <span class="fw-bold">UPI Payout</span>
+                        </div>
+                        <div class="payment-tab" data-target="wirePanel" data-icon="fa-globe">
+                            <i class="fa-solid fa-globe"></i>
+                            <span class="fw-bold">International Wire</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-5 pt-5 border-top border-white border-opacity-10">
+                    <small class="text-dim d-block mb-1 fw-bold" style="letter-spacing: 1px;">AMOUNT TO REDEEM</small>
+                    <h2 class="fw-bold mb-0">₹ {{ withdraw.amount|floatformat:2 }}</h2>
+                </div>
+            </div>
+
+            <!-- MAIN PANEL -->
+            <div class="p-4 p-md-5 flex-grow-1 position-relative d-flex flex-column justify-content-between" style="background: rgba(0, 0, 0, 0.05);">
+                
+                <!-- Subliminal Watermark -->
+                <i id="bgIcon" class="fa-solid fa-building-columns watermark-icon"></i>
+                
+                <div class="position-relative z-1">
+                    <div id="paymentPanels">
+                        <!-- BANK TRANSFER -->
+                        <div id="bankPanel" class="payment-panel">
+                            <h3 class="fw-bold mb-4">Destination Bank Account</h3>
+                            <div class="mb-4">
+                                <label class="form-label text-dim small fw-bold">ACCOUNT HOLDER NAME</label>
+                                <input type="text" class="form-control gateway-input" value="{{ request.user.full_name|default:request.user.username|upper }}">
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label text-dim small fw-bold">ACCOUNT NUMBER</label>
+                                <input type="text" class="form-control gateway-input" placeholder="0000 0000 0000 0000" value="9876 5432 1012">
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <label class="form-label text-dim small fw-bold">IFSC CODE</label>
+                                    <input type="text" class="form-control gateway-input" value="SBIN0001">
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label text-dim small fw-bold">BANK NAME</label>
+                                    <input type="text" class="form-control gateway-input" value="State Bank of India">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- UPI PAYOUT -->
+                        <div id="upiPanel" class="payment-panel d-none">
+                            <h3 class="fw-bold mb-4">UPI ID Settlement</h3>
+                            <div class="mb-4">
+                                <label class="form-label text-dim small fw-bold">VIRTUAL PAYMENT ADDRESS (VPA)</label>
+                                <input type="text" class="form-control gateway-input" placeholder="user@bank" value="{{ request.user.username }}@oksbi">
+                            </div>
+                            <div class="p-4 rounded-4 border border-white border-opacity-10 mb-4" style="background: rgba(212, 175, 55, 0.05);">
+                                <p class="small text-center text-dim mb-0">Withdrawals via UPI are typically processed within 30 minutes of approval.</p>
+                            </div>
+                        </div>
+
+                        <!-- WIRE -->
+                        <div id="wirePanel" class="payment-panel d-none">
+                            <h3 class="fw-bold mb-4">International Wire Details</h3>
+                            <div class="mb-4">
+                                <label class="form-label text-dim small fw-bold">SWIFT/BIC CODE</label>
+                                <input type="text" class="form-control gateway-input" value="SBININBB">
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label text-dim small fw-bold">INTERMEDIARY BANK (OPTIONAL)</label>
+                                <input type="text" class="form-control gateway-input" placeholder="None">
+                            </div>
+                            <p class="small text-gold text-center opacity-75">Cross-border wires may incur additional institutional fees.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="position-relative z-1 pt-4 mt-auto">
+                    <form id="payoutForm" method="POST" action="{% url 'withdraw_callback' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="withdraw_id" value="{{ withdraw.id }}">
+                        
+                        <button type="button" id="payButton" onclick="processWithdrawal()" class="btn pay-btn-premium w-100 d-flex justify-content-center align-items-center gap-3">
+                            <span id="btnText">CONFIRM & INITIATE ₹ {{ withdraw.amount|floatformat:0 }}</span>
+                            <div id="btnSpinner" class="spinner-gold"></div>
+                        </button>
+                    </form>
+                    <div class="text-center mt-3">
+                        <small class="text-dim d-flex align-items-center justify-content-center gap-2">
+                            <i class="fa-solid fa-shield-check text-success"></i>
+                            Secured via GoldSim Banking Bridge
+                        </small>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    function processWithdrawal() {
+        const btn = document.getElementById('payButton');
+        const text = document.getElementById('btnText');
+        const spinner = document.getElementById('btnSpinner');
+        const form = document.getElementById('payoutForm');
+        
+        btn.disabled = true;
+        spinner.style.display = "block";
+        text.innerText = "Verifying Destination...";
+        
+        setTimeout(() => {
+            text.innerText = "Opening Banking Bridge...";
+            setTimeout(() => {
+                text.innerText = "Funds Dispatched!";
+                btn.style.background = "var(--success)";
+                spinner.style.display = "none";
+                setTimeout(() => form.submit(), 800);
+            }, 1200);
+        }, 1300);
+    }
+
+    // Tab Switching Logic
+    const tabs = document.querySelectorAll('.payment-tab');
+    const panels = document.querySelectorAll('.payment-panel');
+    const bgIcon = document.getElementById('bgIcon');
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            tabs.forEach(t => t.classList.remove('active'));
+            panels.forEach(p => p.classList.add('d-none'));
+            
+            this.classList.add('active');
+            const target = this.getAttribute('data-target');
+            document.getElementById(target).classList.remove('d-none');
+            
+            // Adjust Background Watermark
+            const iconClass = this.getAttribute('data-icon');
+            bgIcon.className = `fa-solid ${iconClass} watermark-icon`;
+        });
+    });
+</script>
+{% endblock %}
