@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row g-4">
+    <!-- ================= LEFT COLUMN: MARKET & LIQUIDITY ================= -->
+    <div class="col-lg-5 col-xl-4 d-flex flex-column gap-4">
+        
+        <!-- LIVE PRICE MONITOR -->
+        <div class="card-premium p-4 shadow-lg">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="pulse-dot"></div>
+                    <small class="text-success fw-bold" style="font-size: 0.7rem; letter-spacing: 1px;">LIVE PRICE UPDATES</small>
+                </div>
+                <div class="badge badge-glass text-gold border-gold border-opacity-20 px-2 py-1 small" style="font-size: 0.6rem;">SECURED</div>
+            </div>
+            
+            <h5 class="mb-4">Current Gold Market Rates</h5>
+            <p class="text-dim small mb-4">Real-time pricing for gold assets per gram.</p>
+            
+            <div class="price-widget price-widget-gold mb-3 p-3 rounded-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-dim small">24K Pure Gold</span>
+                    <h4 class="fw-bold mb-0 text-gold">₹ <span id="price24">--</span></h4>
+                </div>
+                <div class="progress" style="height: 4px; background: rgba(255,255,255,0.05); border-radius: 10px;">
+                    <div class="progress-bar" style="width: 100%; background: var(--gold); border-radius: 10px;"></div>
+                </div>
+            </div>
+
+            <div class="price-widget price-widget-info p-3 rounded-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-dim small">22K Standard Gold</span>
+                    <h4 class="fw-bold mb-0">₹ <span id="price22">--</span></h4>
+                </div>
+                <div class="progress" style="height: 4px; background: rgba(255,255,255,0.05); border-radius: 10px;">
+                    <div class="progress-bar bg-info" style="width: 100%; border-radius: 10px;"></div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <small class="text-dim" style="font-size: 0.6rem;">LATENCY: <span class="text-success">24ms</span> | UPDATED: <span id="priceTime">--</span></small>
+            </div>
+        </div>
+
+        <!-- MARKET SENTIMENT GAUGE -->
+        <div class="card-premium p-4 shadow-lg border-0 overflow-hidden position-relative">
+            <h6 class="text-dim text-uppercase fw-bold mb-4" style="font-size: 0.7rem; letter-spacing: 1px;">Market Prediction</h6>
+            <p class="text-dim small mb-4">AI analysis of current market trends.</p>
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="text-success small fw-bold"><i class="fa-solid fa-arrow-trend-up me-1"></i> MARKET RISING</span>
+                <span class="text-dim small">Accuracy: 84%</span>
+            </div>
+            <div class="progress mb-3" style="height: 6px; background: rgba(239, 68, 68, 0.1); border-radius: 10px;">
+                <div class="progress-bar bg-success" style="width: 72%; border-radius: 10px; box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);"></div>
+            </div>
+            <p class="text-dim small mb-0" style="font-size: 0.65rem;">Analysis of global gold prices suggests that rates may continue to rise in the next few hours.</p>
+        </div>
+
+        <!-- BUYING POWER -->
+        <div class="card-premium p-4 shadow-lg overflow-hidden position-relative">
+            <div class="position-absolute top-0 end-0 p-3 opacity-10">
+                <i class="fa-solid fa-wallet fs-1"></i>
+            </div>
+            <h6 class="text-dim text-uppercase fw-bold mb-3" style="font-size: 0.7rem; letter-spacing: 1px;">Available Cash</h6>
+            <h2 class="fw-bold mb-1">₹ {{ wallet_balance|floatformat:2 }}</h2>
+            <div class="d-flex align-items-center gap-2 mt-3">
+                <span class="badge badge-glass text-success border-success border-opacity-20">AVAILABLE</span>
+                <small class="text-dim" style="font-size: 0.75rem;">Verified for Trading</small>
+            </div>
+        </div>
+
+        <!-- ACTIVE HOLDINGS -->
+        <div class="card-premium p-4 shadow-lg h-100">
+            <h6 class="text-dim text-uppercase fw-bold mb-4" style="font-size: 0.7rem; letter-spacing: 1px;">Your Gold in Vault</h6>
+            <div class="d-flex flex-column gap-3">
+                {% for h in holdings %}
+                    <div class="d-flex justify-content-between align-items-center p-2 rounded-3" style="background: rgba(255,255,255,0.01);">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-circle p-2 badge-glass">
+                                <i class="fa-solid fa-gem {% if h.karat == 24 %}text-gold{% else %}text-info{% endif %}" style="font-size: 0.8rem;"></i>
+                            </div>
+                            <span class="fw-semibold">{{ h.karat }}K Asset</span>
+                        </div>
+                        <span class="fw-bold">{{ h.total_grams|floatformat:4 }} <small class="text-dim">g</small></span>
+                    </div>
+                {% empty %}
+                    <div class="text-center py-4">
+                        <i class="fa-solid fa-box-open text-dim display-6 mb-3 opacity-20"></i>
+                        <p class="text-dim small">Your vault is currently empty.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= RIGHT COLUMN: EXECUTION DESK ================= -->
+    <div class="col-lg-7 col-xl-8">
+        <div class="card-premium p-5 shadow-lg h-100">
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-5 gap-4">
+                <div>
+                    <h3 class="mb-1">Buy/Sell Gold</h3>
+                    <p class="text-dim small mb-0">Place an order to buy or sell gold instantly at current rates.</p>
+                </div>
+                <div class="trade-toggle-container p-1 rounded-4 d-flex theme-glass" style="min-width: 220px;">
+                    <button type="button" class="btn flex-fill rounded-4 py-2 border-0 fw-bold" id="toggleBuy">BUY</button>
+                    <button type="button" class="btn flex-fill rounded-4 py-2 border-0 fw-bold" id="toggleSell">SELL</button>
+                </div>
+            </div>
+
+            <form method="POST" id="tradeForm" class="row g-4">
+                {% csrf_token %}
+                <input type="hidden" name="type" id="orderType" value="buy">
+
+                <div class="col-md-6">
+                    <label class="form-label text-dim small fw-bold mb-3">SELECT GOLD TYPE</label>
+                    <div class="input-group input-group-lg">
+                        <span class="input-group-text bg-transparent border-glass"><i class="fa-solid fa-layer-group text-gold"></i></span>
+                        <select name="karat" id="karat" class="form-select border-start-0">
+                            <option value="24">24 Karat Pure Gold</option>
+                            <option value="22">22 Karat Standard Gold</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label text-dim small fw-bold mb-3">GOLD WEIGHT (GRAMS)</label>
+                    <div class="input-group input-group-lg">
+                        <span class="input-group-text bg-transparent border-glass"><i class="fa-solid fa-weight-hanging text-gold"></i></span>
+                        <input type="number" step="0.0001" min="0" name="quantity" id="quantity" class="form-control border-start-0" placeholder="0.0000 Grams" required>
+                    </div>
+                </div>
+
+                <div class="col-12 mt-5">
+                    <!-- SETTLEMENT QUOTE -->
+                    <div class="quote-summary p-4 rounded-4 theme-quote-glass">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <span class="text-dim small text-uppercase fw-bold opacity-50">Estimated Total Amount</span>
+                                <h1 class="fw-bold mb-0 mt-1">₹ <span id="estimated">0.00</span></h1>
+                            </div>
+                            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                                <div class="badge badge-glass text-gold border-gold border-opacity-20 p-2 px-3">
+                                    <i class="fa-solid fa-bolt me-1"></i> INSTANT SETTLEMENT
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 mt-5">
+                    <button type="submit" id="tradeBtn" class="btn btn-gold w-100 py-3 fs-5 shadow-lg">
+                        <i class="fa-solid fa-file-signature me-2"></i> BUY GOLD
+                    </button>
+                    <div class="d-flex align-items-center justify-content-center gap-4 mt-4 opacity-50">
+                        <div class="small"><i class="fa-solid fa-shield-check text-success me-1"></i> AML Verified</div>
+                        <div class="small"><i class="fa-solid fa-clock text-info me-1"></i> 24/7 Liquidity</div>
+                        <div class="small"><i class="fa-solid fa-fingerprint text-gold me-1"></i> Biometric Auth</div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.pulse-dot {
+    width: 8px; height: 8px; background: var(--success); border-radius: 50%;
+    box-shadow: 0 0 10px var(--success); animation: pulse 1.5s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.5;transform:scale(1.4);} }
+
+.theme-glass {
+    background: rgba(255,255,255,0.03); 
+    border: 1px solid rgba(255,255,255,0.05);
+}
+[data-theme="light"] .theme-glass {
+    background: rgba(0,0,0,0.03);
+    border: 1px solid rgba(0,0,0,0.05);
+}
+
+.theme-quote-glass {
+    background: rgba(212,175,55,0.05); 
+    border: 1px dashed rgba(212,175,55,0.2);
+}
+[data-theme="light"] .theme-quote-glass {
+    background: rgba(212,175,55,0.1); 
+    border: 1px dashed rgba(212,175,55,0.4);
+}
+
+.price-widget { 
+    background: rgba(255,255,255,0.02); 
+    transition: all 0.3s ease; 
+}
+.price-widget.price-widget-gold { border: 1px solid rgba(212,175,55,0.1); }
+.price-widget.price-widget-info { border: 1px solid rgba(96,165,250,0.1); }
+
+[data-theme="light"] .price-widget { 
+    background: rgba(0,0,0,0.02); 
+}
+[data-theme="light"] .price-widget.price-widget-gold { border: 1px solid rgba(212,175,55,0.3); }
+[data-theme="light"] .price-widget.price-widget-info { border: 1px solid rgba(96,165,250,0.3); }
+
+.price-widget:hover { background: rgba(255,255,255,0.05) !important; transform: scale(1.02); }
+[data-theme="light"] .price-widget:hover { background: rgba(0,0,0,0.05) !important; }
+
+[data-theme="light"] .progress { background: rgba(0,0,0,0.1) !important; }
+
+#toggleBuy.active { background: var(--gold) !important; color: #000 !important; }
+#toggleSell.active { background: var(--danger) !important; color: #fff !important; }
+#toggleBuy:not(.active), #toggleSell:not(.active) { color: var(--text-dim); }
+
+.btn-danger-custom {
+    background: linear-gradient(135deg, #EF4444, #B91C1C) !important;
+    color: white !important;
+}
+</style>
+
+<script>
+let price24 = 0;
+let price22 = 0;
+
+function loadGoldPrice() {
+  fetch('/api/price/')
+    .then(res => res.json())
+    .then(data => {
+      if (!data.error) {
+        price24 = parseFloat(data.price_24k);
+        price22 = parseFloat(data.price_22k);
+        document.getElementById('price24').innerText = price24.toLocaleString('en-IN');
+        document.getElementById('price22').innerText = price22.toLocaleString('en-IN');
+        document.getElementById('priceTime').innerText = data.timestamp;
+        calculateEstimate();
+      }
+    });
+}
+
+function calculateEstimate() {
+  const qty = parseFloat(document.getElementById('quantity').value) || 0;
+  const karat = document.getElementById('karat').value;
+  const price = karat === '24' ? price24 : price22;
+  const estimate = qty * price;
+  document.getElementById('estimated').innerText = estimate.toLocaleString('en-IN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+const buyBtn = document.getElementById('toggleBuy');
+const sellBtn = document.getElementById('toggleSell');
+const orderInput = document.getElementById('orderType');
+const actionBtn = document.getElementById('tradeBtn');
+
+buyBtn.addEventListener('click', () => {
+    buyBtn.classList.add('active');
+    sellBtn.classList.remove('active');
+    orderInput.value = 'buy';
+    actionBtn.innerHTML = '<i class="fa-solid fa-file-signature me-2"></i> BUY GOLD';
+    actionBtn.className = 'btn btn-gold w-100 py-3 fs-5 shadow-lg';
+});
+
+sellBtn.addEventListener('click', () => {
+    sellBtn.classList.add('active');
+    buyBtn.classList.remove('active');
+    orderInput.value = 'sell';
+    actionBtn.innerHTML = '<i class="fa-solid fa-receipt me-2"></i> SELL GOLD';
+    actionBtn.className = 'btn btn-danger-custom w-100 py-3 fs-5 shadow-lg';
+});
+
+document.getElementById('quantity').addEventListener('input', calculateEstimate);
+document.getElementById('karat').addEventListener('change', calculateEstimate);
+
+buyBtn.click(); // Default state
+loadGoldPrice();
+setInterval(loadGoldPrice, 5000);
+</script>
+{% endblock %}

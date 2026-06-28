@@ -1,0 +1,448 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- ================= 1. STRATEGIC OVERVIEW BAR ================= -->
+<div class="row g-4 mb-5 fade-in">
+    <div class="col-md-3">
+        <div class="card-premium p-4 shadow-lg text-center border-0 overflow-hidden position-relative">
+            <div class="position-absolute top-0 end-0 p-3 opacity-10"><i class="fa-solid fa-crown"></i></div>
+            <h6 class="text-dim small text-uppercase fw-bold mb-3" style="letter-spacing: 1px;">Total Account Value</h6>
+            <h2 class="fw-bold mb-1 text-gold">₹ {{ total_net_worth|floatformat:0 }}</h2>
+            <p class="text-dim small mb-0">Cash + Gold Market Value</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-premium p-4 shadow-lg text-center border-0 overflow-hidden position-relative">
+            <div class="position-absolute top-0 end-0 p-3 opacity-10"><i class="fa-solid fa-chart-line-up"></i></div>
+            <h6 class="text-dim small text-uppercase fw-bold mb-3" style="letter-spacing: 1px;">Consolidated Trading Profit</h6>
+            <h2 class="fw-bold mb-1 {% if overall_profit >= 0 %}text-success{% else %}text-danger{% endif %}">
+                {% if overall_profit > 0 %}+{% endif %}₹ {{ overall_profit|floatformat:0 }}
+            </h2>
+            <p class="text-dim small mb-0">Sum of all closed trade results</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-premium p-4 shadow-lg text-center border-0 overflow-hidden position-relative">
+            <div class="position-absolute top-0 end-0 p-3 opacity-10"><i class="fa-solid fa-gem"></i></div>
+            <h6 class="text-dim small text-uppercase fw-bold mb-3" style="letter-spacing: 1px;">Gold Market Value</h6>
+            <h2 class="fw-bold mb-1">₹ {{ current_value|floatformat:0 }}</h2>
+            <p class="text-dim small mb-0">Current value of all your gold</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-premium p-4 shadow-lg text-center border-0 overflow-hidden position-relative {% if profit_loss >= 0 %}bg-success-subtle{% else %}bg-danger-subtle{% endif %}">
+            <div class="position-absolute top-0 end-0 p-3 opacity-10"><i class="fa-solid fa-chart-line"></i></div>
+            <h6 class="text-dim small text-uppercase fw-bold mb-3" style="letter-spacing: 1px;">Unrealized Market Gains</h6>
+            <h2 class="fw-bold mb-1 {% if profit_loss >= 0 %}text-success{% else %}text-danger{% endif %}">
+                {% if profit_loss > 0 %}+{% endif %}₹ {{ profit_loss|floatformat:0 }}
+            </h2>
+            <p class="text-dim small mb-0">Current floating profit on gold vault</p>
+        </div>
+    </div>
+</div>
+
+{{ labels|json_script:"labels-data" }}
+{{ values|json_script:"values-data" }}
+
+<div class="row g-4 mb-5 fade-in" style="animation-delay: 0.2s;">
+    <!-- ================= 2. MARKET FEED & ALLOCATION (LEFT) ================= -->
+    <div class="col-lg-4">
+        
+        <!-- GLOBAL EXCHANGE MONITOR -->
+        <div class="card-premium p-4 mb-4 shadow-lg border-0">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <h5 class="mb-0 d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-tower-broadcast text-gold"></i> Live Gold Prices
+                </h5>
+                <div class="badge badge-glass text-gold border-gold border-opacity-20 px-2 py-1 small">
+                    <span class="pulse-dot me-1"></span> LIVE
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <div class="price-strip p-3 rounded-4 mb-3 theme-glass">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-dim">24K Pure Gold</small>
+                        <h4 class="fw-bold mb-0" id="price24">₹ --</h4>
+                    </div>
+                </div>
+                <div class="price-strip p-3 rounded-4 theme-glass">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-dim">22K Standard Gold</small>
+                        <h4 class="fw-bold mb-0" id="price22">₹ --</h4>
+                    </div>
+                </div>
+            </div>
+
+            {% if alerts or active_alerts %}
+            <div class="mt-auto pt-3 border-top border-secondary border-opacity-10">
+                <h6 class="text-dim small text-uppercase fw-bold mb-3" style="letter-spacing: 1px;">Price Alerts</h6>
+                {% for a in alerts %}
+                    <div class="alert alert-warning py-3 mb-2 small border-0 bg-opacity-10 shadow-sm" style="background: #ffc107; font-size: 0.75rem;">
+                       <i class="fa-solid fa-bell-concierge me-2"></i> {{ a.karat }}K Execution Triggered @ ₹{{ a.target_price }}
+                    </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- ASSET ALLOCATION -->
+        <div class="card-premium p-4 shadow-lg border-0">
+            <h5 class="mb-1 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-chart-pie text-gold"></i> Your Gold Holdings
+            </h5>
+            <p class="text-dim small mb-4">Distribution of pure vs standard gold weights in your vault.</p>
+            <div style="height: 220px;">
+                <canvas id="allocationChart"></canvas>
+            </div>
+            <div class="mt-4 pt-3 border-top border-secondary border-opacity-10">
+                <div class="d-flex justify-content-between mb-3 px-2">
+                    <span class="small text-dim"><i class="fa-solid fa-circle me-2" style="color: #D4AF37;"></i> 24K Pure</span>
+                    <span class="small fw-bold">{{ grams_24k|floatformat:2 }}g</span>
+                </div>
+                <div class="d-flex justify-content-between px-2">
+                    <span class="small text-dim"><i class="fa-solid fa-circle me-2" style="color: #6366F1;"></i> 22K Standard</span>
+                    <span class="small fw-bold">{{ grams_22k|floatformat:2 }}g</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 3. PERFORMANCE CHART (RIGHT) ================= -->
+    <div class="col-lg-8">
+        <div class="card-premium p-5 shadow-lg border-0 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-5">
+                <div>
+                    <h5 class="mb-1 d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-chart-area text-gold"></i> Market Price History
+                    </h5>
+                    <p class="text-dim small mb-0">Live tracking of international gold pricing trends.</p>
+                </div>
+                <div class="dropdown">
+                    <button class="btn btn-dark opacity-75 btn-sm px-3 rounded-pill dropdown-toggle" type="button" data-bs-toggle="dropdown" id="rangeDropdown">
+                        <i class="fa-solid fa-calendar-day me-2"></i> <span id="currentRangeText">Live Market Ticker</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end card-premium border-0 shadow-lg mt-2">
+                        <li><a class="dropdown-item rounded-3 py-2 cursor-pointer" onclick="updateChartRange('realtime', 'Live Market Ticker')">Live Market Ticker</a></li>
+                        <li><a class="dropdown-item rounded-3 py-2 cursor-pointer" onclick="updateChartRange('monthly', 'Monthly Performance')">Monthly Performance</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div style="height: 480px;">
+                <canvas id="goldPriceChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ================= 5. ASSET VAULT (HOLDINGS) ================= -->
+<div class="card-premium p-5 border-0 mb-5 shadow-lg fade-in">
+    <h5 class="mb-5 d-flex align-items-center gap-2">
+        <i class="fa-solid fa-vault text-gold"></i> Your Gold Assets
+    </h5>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle border-0">
+            <thead>
+                <tr class="text-dim small text-uppercase" style="letter-spacing: 1px;">
+                    <th class="border-0 pb-4">GOLD TYPE</th>
+                    <th class="border-0 pb-4">TOTAL WEIGHT</th>
+                    <th class="border-0 pb-4">AVG BUY PRICE</th>
+                    <th class="border-0 pb-4 text-end">CURRENT VALUE</th>
+                    <th class="border-0 pb-4 text-end">PROFIT / LOSS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in holdings %}
+                <tr>
+                    <td>
+                        <div class="badge-glass px-3 py-2 rounded-pill fw-bold text-gold d-inline-block">
+                            <i class="fa-solid fa-gem me-1"></i> {{ h.karat }}K GOLD
+                        </div>
+                    </td>
+                    <td>
+                        <span class="fw-bold fs-5">{{ h.total_grams|floatformat:4 }}</span>
+                        <small class="text-dim">g</small>
+                    </td>
+                    <td>
+                        <span class="text-dim">₹ {{ h.avg_price_per_gram|floatformat:0 }} <small>/g avg</small></span>
+                    </td>
+                    <td class="text-end fw-bold fs-5">
+                        ₹ {{ h.current_value|floatformat:0 }}
+                    </td>
+                    <td class="text-end">
+                        <div class="{% if h.profit_loss >= 0 %}text-success{% else %}text-danger{% endif %} fw-bold fs-5">
+                            {% if h.profit_loss > 0 %}+{% endif %}₹ {{ h.profit_loss|floatformat:0 }}
+                        </div>
+                        <small class="text-dim opacity-50">UNREALIZED</small>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-5">
+                        <div class="opacity-20 mb-3"><i class="fa-solid fa-ghost fa-3x"></i></div>
+                        <p class="text-dim small">You don't have any gold in your vault yet.</p>
+                        <a href="{% url 'trade' %}" class="btn btn-gold btn-sm px-4">BUY GOLD NOW</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ================= 6. TREND & LOGS ================= -->
+<div class="row g-4 mb-5 fade-in">
+    <div class="col-lg-7">
+        <div class="card-premium p-5 shadow-lg border-0 h-100">
+            <h5 class="mb-1 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-ranking-star text-gold"></i> Account Growth Trend
+            </h5>
+            <p class="text-dim small mb-5">Visual history of your total portfolio valuation over time.</p>
+            <div style="height: 380px;">
+                <canvas id="profitChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card-premium p-5 shadow-lg border-0 h-100">
+            <h5 class="mb-5 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-fingerprint text-gold"></i> Transaction History
+            </h5>
+            <div class="audit-log-container scroll-gold">
+                {% for t in transactions %}
+                <div class="audit-item mb-4 pb-4 border-bottom border-secondary border-opacity-10 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="badge badge-glass {% if t.type == 'buy' %}text-primary border-primary{% else %}text-success border-success{% endif %} border-opacity-10 text-uppercase small px-3 py-1 rounded-pill" style="font-size: 0.6rem; letter-spacing: 1px;">{{ t.type }}</span>
+                            <span class="small fw-bold">#ORD-{{ t.id }}</span>
+                        </div>
+                        <small class="text-dim d-block">{{ t.created_at|date:"d M Y, H:i" }}</small>
+                    </div>
+                    <div class="text-end">
+                        <h5 class="fw-bold mb-1">₹ {{ t.amount|floatformat:0 }}</h5>
+                        <small class="text-dim opacity-50 px-2 py-1 rounded-pill theme-glass-subtle" style="font-size: 0.6rem;">COMPLETED</small>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-5 opacity-20">
+                    <i class="fa-solid fa-receipt display-4 d-block mb-3"></i>
+                    <p class="small">Master record is empty.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-success-subtle { background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, transparent 100%) !important; }
+.bg-danger-subtle { background: linear-gradient(135deg, rgba(239, 68, 68, 0.05) 0%, transparent 100%) !important; }
+
+.scroll-gold {
+    max-height: 480px;
+    overflow-y: auto;
+    padding-right: 15px;
+}
+.scroll-gold::-webkit-scrollbar { width: 5px; }
+.scroll-gold::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+.scroll-gold::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.2); border-radius: 10px; }
+
+.theme-glass { background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass); }
+[data-theme="light"] .theme-glass { background: rgba(0,0,0,0.02); }
+.theme-glass-subtle { background: rgba(255,255,255,0.03); }
+[data-theme="light"] .theme-glass-subtle { background: rgba(0,0,0,0.05); }
+
+.price-strip { transition: all 0.3s ease; }
+.price-strip:hover { background: rgba(212, 175, 55, 0.05) !important; border-color: rgba(212, 175, 55, 0.2) !important; transform: scale(1.02); }
+
+.audit-item { animation: slideUp 0.5s ease-out; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// LIVE PRICE SYNC
+function loadGoldPrice(){
+    const p24 = document.getElementById('price24');
+    const p22 = document.getElementById('price22');
+    if(!p24 || !p22) return;
+
+    fetch("/api/price/").then(res=>res.json()).then(data=>{
+        if(data.error) return;
+        p24.innerText = "₹ " + parseFloat(data.price_24k).toLocaleString('en-IN');
+        p22.innerText = "₹ " + parseFloat(data.price_22k).toLocaleString('en-IN');
+    });
+}
+loadGoldPrice();
+setInterval(loadGoldPrice, 5000);
+
+// GLOBAL CHART SETTINGS
+const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+const chartTextColor = isLight ? '#4B5563' : '#9CA3AF';
+const chartGridColor = isLight ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.05)';
+
+Chart.defaults.color = chartTextColor;
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.font.size = 11;
+
+// 1. ALLOCATION CHART
+const allocCtx = document.getElementById("allocationChart");
+const g24 = parseFloat("{{ grams_24k|default:0 }}");
+const g22 = parseFloat("{{ grams_22k|default:0 }}");
+
+if (g24 + g22 > 0) {
+    new Chart(allocCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['24K Pure', '22K Standard'],
+            datasets: [{
+                data: [g24, g22],
+                backgroundColor: ['#D4AF37', '#6366F1'],
+                borderColor: 'rgba(14, 18, 26, 0.8)',
+                borderWidth: 5,
+                hoverOffset: 15
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            cutout: '75%',
+            maintainAspectRatio: false
+        }
+    });
+} else {
+    new Chart(allocCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Empty Vault'],
+            datasets: [{
+                data: [1],
+                backgroundColor: ['rgba(255,255,255,0.05)'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            plugins: { 
+                legend: { display: false },
+                tooltip: { enabled: false }
+            },
+            cutout: '80%',
+            maintainAspectRatio: false
+        }
+    });
+}
+
+// 2. PERFORMANCE TREND (GOLD HISTORY)
+let goldChart = null;
+const historyCtx = document.getElementById("goldPriceChart");
+
+function loadMarketChart(range = 'realtime') {
+    if (!historyCtx) return;
+    
+    fetch(`/api/price-history/?range=${range}`).then(res=>res.json()).then(data=>{
+        const g24_grad = historyCtx.getContext('2d').createLinearGradient(0, 0, 0, 400);
+        g24_grad.addColorStop(0, 'rgba(212, 175, 55, 0.15)');
+        g24_grad.addColorStop(1, 'rgba(212, 175, 55, 0)');
+
+        const chartData = {
+            labels: (data.labels && data.labels.length) ? data.labels : [],
+            datasets: [
+                { 
+                    label: "24K PURE GOLD", 
+                    data: (data.price_24k && data.price_24k.length) ? data.price_24k : [], 
+                    borderColor: "#D4AF37", 
+                    borderWidth: 4, tension: 0.4, fill: true, pointRadius: 0,
+                    backgroundColor: g24_grad
+                },
+                { 
+                    label: "22K STANDARD GOLD", 
+                    data: (data.price_22k && data.price_22k.length) ? data.price_22k : [], 
+                    borderColor: "#6366F1", 
+                    borderWidth: 2, tension: 0.4, fill: false, pointRadius: 0, borderDash: [5, 5]
+                }
+            ]
+        };
+
+        if (goldChart) {
+            goldChart.data = chartData;
+            goldChart.update('none'); // Update without animation for real-time feel
+        } else {
+            goldChart = new Chart(historyCtx, {
+                type: "line",
+                data: chartData,
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { position: 'top', align: 'end', labels: { boxWidth: 10, color: '#9CA3AF' } } 
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { maxRotation: 0 } },
+                        y: { grid: { color: chartGridColor } }
+                    }
+                }
+            });
+        }
+    });
+}
+
+// Initial load
+loadMarketChart('realtime');
+
+function updateChartRange(range, label) {
+    document.getElementById('currentRangeText').innerText = label;
+    loadMarketChart(range);
+}
+
+// auto-refresh Live Ticker only if in realtime mode
+setInterval(() => {
+    const currentLabel = document.getElementById('currentRangeText').innerText;
+    if (currentLabel === 'Live Market Ticker') {
+        loadMarketChart('realtime');
+    }
+}, 5000);
+
+// 3. EQUITY GROWTH CHART
+const equityCtx = document.getElementById("profitChart");
+if(equityCtx) {
+    const historicalLabels = JSON.parse(document.getElementById('labels-data').textContent);
+    const historicalValues = JSON.parse(document.getElementById('values-data').textContent);
+    
+    const equity_grad = equityCtx.getContext('2d').createLinearGradient(0, 0, 0, 300);
+    equity_grad.addColorStop(0, 'rgba(212, 175, 55, 0.2)');
+    equity_grad.addColorStop(1, 'transparent');
+
+    new Chart(equityCtx, {
+        type: "line",
+        data: {
+            labels: historicalLabels,
+            datasets: [{
+                label: "Total Portfolio Value",
+                data: historicalValues,
+                borderColor: "#D4AF37",
+                borderWidth: 3,
+                backgroundColor: equity_grad,
+                fill: true,
+                tension: 0.5,
+                pointRadius: 0,
+                pointHoverRadius: 8,
+                pointHoverBackgroundColor: '#fff',
+                pointHoverBorderColor: '#D4AF37',
+                pointHoverBorderWidth: 3
+            }]
+        },
+        options: {
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { display: false } },
+                y: { grid: { color: chartGridColor } }
+            }
+        }
+    });
+}
+
+
+</script>
+
+
+{% endblock %}

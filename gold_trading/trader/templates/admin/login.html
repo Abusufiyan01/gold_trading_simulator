@@ -1,0 +1,88 @@
+{% extends 'auth_base.html' %}
+{% block title %}Admin Login | GoldSim Trading{% endblock %}
+
+{% block content %}
+
+<div class="auth-card-premium p-5 shake-on-error">
+    <!-- INSTITUTIONAL BRANDING -->
+    <div class="text-center mb-5">
+        <div class="d-inline-flex align-items-center justify-content-center badge-glass rounded-circle mb-4" style="width: 70px; height: 70px;">
+            <i class="fa-solid fa-crown text-gold fs-2"></i>
+        </div>
+        <h2 class="fw-bold text-white mb-2" style="font-family: 'Outfit';">Admin Login</h2>
+        <p class="text-dim small mb-0">Secure access for platform administrators.</p>
+    </div>
+
+    <!-- 🔴 STATUS ALERTS -->
+    {% if messages %}
+        <div class="mb-4">
+            {% for message in messages %}
+                <div class="alert alert-danger badge-glass border-danger border-opacity-20 text-danger small py-3 px-4 rounded-4 shadow-sm fade-in">
+                    <i class="fa-solid fa-circle-exclamation me-2"></i> {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- AUTHENTICATION FORM -->
+    <form method="post" novalidate id="adminLoginForm">
+        {% csrf_token %}
+
+        <div class="mb-4">
+            <label class="form-label text-dim small fw-bold mb-3" style="letter-spacing: 1px;">ADMIN USERNAME</label>
+            <div class="position-relative">
+                <input type="text" name="username" id="id_username" class="form-control-premium w-100 ps-5" placeholder="Enter root identifier" required>
+                <i class="fa-solid fa-shield-halved position-absolute top-50 start-0 translate-middle-y ms-3 text-dim opacity-50"></i>
+            </div>
+        </div>
+
+        <div class="mb-5">
+            <label class="form-label text-dim small fw-bold mb-3" style="letter-spacing: 1px;">ADMIN PASSWORD</label>
+            <div class="position-relative">
+                <input type="password" name="password" id="id_password" class="form-control-premium w-100 ps-5 pe-5" placeholder="••••••••" required>
+                <i class="fa-solid fa-key position-absolute top-50 start-0 translate-middle-y ms-3 text-dim opacity-50"></i>
+                <button type="button" onclick="togglePassword()" class="btn btn-link position-absolute top-50 end-0 translate-middle-y me-2 text-dim shadow-none">
+                    <i id="toggleIcon" class="fa-solid fa-eye-slash"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="d-grid gap-3">
+            <button type="submit" class="btn btn-gold-premium fs-5" style="background: linear-gradient(135deg, #FF4B2B 0%, #FF416C 100%); color: white;">
+                <i class="fa-solid fa-unlock me-2"></i> LOGIN AS ADMIN
+            </button>
+            
+            <div class="text-center mt-4">
+                <a href="{% url 'trader_login' %}" class="text-dim small fw-bold text-decoration-none">
+                    <i class="fa-solid fa-arrow-left me-1"></i> BACK TO TRADER LOGIN
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+function togglePassword() {
+    const pwd = document.getElementById('id_password');
+    const icon = document.getElementById('toggleIcon');
+    if (pwd.type === 'password') {
+        pwd.type = 'text';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+    } else {
+        pwd.type = 'password';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+    }
+}
+</script>
+
+<style>
+.auth-card-premium {
+    border-top: 4px solid #FF4B2B;
+}
+.form-control-premium:focus {
+    border-color: #FF4B2B !important;
+    box-shadow: 0 0 0 4px rgba(255, 75, 43, 0.2) !important;
+}
+</style>
+
+{% endblock %}

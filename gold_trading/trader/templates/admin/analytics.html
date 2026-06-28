@@ -1,0 +1,145 @@
+{% extends "admin/base.html" %}
+
+{% block page_title %}Market Analysis Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- 🔹 SUMMARY CARDS -->
+<div class="row g-4 mb-5 fade-in">
+
+  <div class="col-xl-4 col-md-6">
+    <div class="card-premium p-4 shadow-lg h-100 border-0 text-center">
+      <div class="p-3 rounded-circle badge-glass d-inline-block mb-3">
+        <i class="fa-solid fa-chart-line fs-4 text-primary"></i>
+      </div>
+      <h6 class="text-dim small text-uppercase fw-bold mb-2">Transaction Count</h6>
+      <p class="mb-0 text-white fw-bold">Active trades tracked</p>
+    </div>
+  </div>
+
+  <div class="col-xl-4 col-md-6">
+    <div class="card-premium p-4 shadow-lg h-100 border-0 text-center">
+      <div class="p-3 rounded-circle badge-glass d-inline-block mb-3">
+        <i class="fa-solid fa-coins fs-4 text-gold"></i>
+      </div>
+      <h6 class="text-dim small text-uppercase fw-bold mb-2">Total Trade Volume</h6>
+      <p class="mb-0 text-white fw-bold">Combined gold value</p>
+    </div>
+  </div>
+
+  <div class="col-xl-4 col-md-12">
+    <div class="card-premium p-4 shadow-lg h-100 border-0 text-center">
+      <div class="p-3 rounded-circle badge-glass d-inline-block mb-3">
+        <i class="fa-solid fa-calendar-check fs-4 text-success"></i>
+      </div>
+      <h6 class="text-dim small text-uppercase fw-bold mb-2">Data Timeline</h6>
+      <p class="mb-0 text-white fw-bold">Daily analytics window</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- 🔹 MAIN ANALYTICS VISUALIZATION -->
+<div class="card-premium p-5 shadow-lg border-0 fade-in" style="animation-delay: 0.2s;">
+  <div class="d-flex align-items-center justify-content-between mb-5">
+    <div>
+      <h5 class="mb-1 d-flex align-items-center gap-2">
+          <i class="fa-solid fa-chart-area text-gold"></i> Daily Trading Value (INR)
+      </h5>
+      <p class="text-dim small mb-0">Aggregate value of all transactions processed each day.</p>
+    </div>
+    <div class="badge badge-glass {% if change_24k > 0 %}text-success border-success{% else %}text-danger border-danger{% endif %} border-opacity-10 px-3 py-2">
+        {% if change_24k > 0 %}▲{% else %}▼{% endif %} {{ change_24k_abs }}
+    </div>
+  </div>
+
+  {% if labels %}
+    <div style="height: 400px;">
+        <canvas id="tradeChart"></canvas>
+    </div>
+  {% else %}
+    <div class="text-center py-5">
+      <i class="fa-solid fa-circle-exclamation display-3 mb-3 text-dim opacity-20"></i>
+      <h5 class="text-dim">Insufficient data for visualization.</h5>
+      <p class="text-dim small">Analytics will populate as transactions are executed.</p>
+    </div>
+  {% endif %}
+</div>
+{% if labels %}
+{{ labels|json_script:"trade-labels" }}
+{{ values|json_script:"trade-values" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('tradeChart').getContext('2d');
+    
+    const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+    gradient.addColorStop(0, 'rgba(212, 175, 55, 0.4)');
+    gradient.addColorStop(1, 'rgba(212, 175, 55, 0.02)');
+    
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: JSON.parse(document.getElementById('trade-labels').textContent),
+        datasets: [{
+          label: 'Transaction Magnitude (₹)',
+          data: JSON.parse(document.getElementById('trade-values').textContent),
+          borderColor: '#D4AF37',
+          backgroundColor: gradient,
+          borderWidth: 3,
+          pointBackgroundColor: '#D4AF37',
+          pointBorderColor: 'rgba(255,255,255,0.1)',
+          pointBorderWidth: 2,
+          pointRadius: 6,
+          pointHoverRadius: 8,
+          pointHoverBackgroundColor: 'white',
+          tension: 0.4,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: false
+          },
+          tooltip: {
+            backgroundColor: 'rgba(14, 18, 26, 0.95)',
+            titleFont: { size: 14, family: 'Outfit' },
+            bodyFont: { size: 14, family: 'Inter' },
+            padding: 15,
+            borderColor: 'rgba(212, 175, 55, 0.2)',
+            borderWidth: 1,
+            callbacks: {
+              label: function(context) {
+                return ' Trading Value: ₹ ' + context.formattedValue;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: 'rgba(255,255,255,0.03)' },
+            ticks: { color: '#9CA3AF', font: { family: 'Inter', size: 11 } }
+          },
+          y: {
+            grid: { color: 'rgba(255,255,255,0.03)' },
+            ticks: { 
+                color: '#9CA3AF', 
+                font: { family: 'Inter', size: 11 },
+                callback: function(value) { return '₹ ' + value.toLocaleString(); }
+            }
+          }
+        }
+      }
+    });
+});
+</script>
+{% endif %}
+
+{% endblock %}
+
+
